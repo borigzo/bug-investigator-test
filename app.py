@@ -17,7 +17,16 @@ def extract_user_role(payload: dict) -> str:
 
 
 def parse_discount_percent(raw_value: str) -> int:
-    value = int(raw_value.strip())
+    # Убираем внешние пробелы
+    cleaned = raw_value.strip()
+    # Если строка заканчивается символом '%', отрезаем его
+    if cleaned.endswith('%'):
+        cleaned = cleaned[:-1].strip()
+    try:
+        value = int(cleaned)
+    except ValueError as exc:
+        # Приводим к единому типу ошибки для некорректных входов
+        raise ValueError(f"Invalid discount value: {raw_value}") from exc
     if value < 0 or value > 100:
         raise ValueError(f"Discount out of range [0..100]: {value}")
     return value
